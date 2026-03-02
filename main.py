@@ -27,10 +27,30 @@ def next_id(tasks):
     return max(task["id"] for task in tasks) + 1
 
 
-def list_tasks(tasks):
-    if not tasks:
-        print("\nNo tasks yet. Add one!\n")
+def list_tasks(tasks, show="all"):
+    """
+    show = "all" | "todo" | "done"
+    """
+    if show == "todo":
+        filtered = [t for t in tasks if not t.get("done", False)]
+        title = "Not done tasks"
+    elif show == "done":
+        filtered = [t for t in tasks if t.get("done", False)]
+        title = "Done tasks"
+    else:
+        filtered = tasks
+        title = "All tasks"
+
+    if not filtered:
+        print(f"\nNo tasks to show ({title.lower()}).\n")
         return
+
+    print(f"\n{title}:")
+    for t in filtered:
+        status = "✅" if t.get("done", False) else "⬜"
+        created = t.get("created_at", "unknown")
+        print(f'  {status} [{t["id"]}] {t["title"]} (created {created})')
+    print()
 
     print("\nYour tasks:")
     for task in tasks:
@@ -122,18 +142,35 @@ def main():
         choice = input("Choose (1-6): ").strip()
 
         if choice == "1":
-            list_tasks(tasks)
+            print("\nList filter:")
+            print("a) All")
+            print("b) Not done")
+            print("c) Done")
+            f = input("Choose (a/b/c): ").strip().lower()
+
+            if f == "b":
+                list_tasks(tasks, show="todo")
+            elif f == "c":
+                list_tasks(tasks, show="done")
+            else:
+                list_tasks(tasks, show="all")
+
         elif choice == "2":
             add_task(tasks)
+
         elif choice == "3":
             mark_done(tasks)
+
         elif choice == "4":
             mark_undone(tasks)
+
         elif choice == "5":
             delete_task(tasks)
+
         elif choice == "6":
             print("Bye!")
             break
+
         else:
             print("Invalid choice. Pick 1-6.\n")
 
